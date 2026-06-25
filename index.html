@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brearley Academic Calendar 2026–2027</title>
+<style>
+  :root {
+    --bg: #faf9f5;
+    --surface: #ffffff;
+    --text: #2c2c2a;
+    --muted: #5f5e5a;
+    --border: rgba(0,0,0,0.12);
+    --weekend: #f3f1ea;
+    --off-bg: #fcebeb;   --off-fg: #a32d2d;   --off-ac: #e24b4a;
+    --evt-bg: #e6f1fb;   --evt-fg: #185fa5;   --evt-ac: #378add;
+    --due-bg: #eaf3de;   --due-fg: #3b6d11;   --due-ac: #639922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .controls {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: 16px 0;
+    display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .field { display: flex; align-items: center; gap: 8px; }
+  .field label { font-size: 14px; font-weight: 500; color: var(--muted); }
+  select {
+    font: inherit; font-size: 14px; padding: 8px 30px 8px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+    color: var(--text); cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235f5e5a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 14px; padding: 8px 16px; border: none; background: var(--surface); color: var(--muted); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button.active { background: var(--text); color: #fff; }
+
+  .toggles { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 500; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+    user-select: none; transition: opacity .15s;
+  }
+  .chip .dot { width: 10px; height: 10px; border-radius: 3px; }
+  .chip[data-on="false"] { opacity: .35; }
+  .chip.off  { background: var(--off-bg); color: var(--off-fg); } .chip.off .dot  { background: var(--off-ac); }
+  .chip.evt  { background: var(--evt-bg); color: var(--evt-fg); } .chip.evt .dot  { background: var(--evt-ac); }
+  .chip.due  { background: var(--due-bg); color: var(--due-fg); } .chip.due .dot  { background: var(--due-ac); }
+
+  .count { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+
+  /* ---- list view ---- */
+  .month-h { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+           color: var(--muted); margin: 24px 0 10px; }
+  .row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px; border-radius: 10px; margin-bottom: 7px;
+    border-left: 4px solid transparent;
+  }
+  .row .date { flex: 0 0 150px; font-size: 13px; font-weight: 600; }
+  .row .title { flex: 1; font-size: 14.5px; }
+  .row .tag { flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 2px 9px;
+              border-radius: 6px; border: 1px solid currentColor; }
+  .row.off  { background: var(--off-bg); border-left-color: var(--off-ac); }
+  .row.off  .date, .row.off .tag  { color: var(--off-fg); }
+  .row.evt  { background: var(--evt-bg); border-left-color: var(--evt-ac); }
+  .row.evt  .date, .row.evt .tag  { color: var(--evt-fg); }
+  .row.due  { background: var(--due-bg); border-left-color: var(--due-ac); }
+  .row.due  .date, .row.due .tag  { color: var(--due-fg); }
+
+  /* ---- month view ---- */
+  .monthnav { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0 18px; }
+  .monthnav h2 { font-size: 18px; font-weight: 600; margin: 0; min-width: 190px; text-align: center; }
+  .navbtn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text); font-size: 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; }
+  .navbtn:disabled { opacity: .3; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .gridhead { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center;
+              padding: 4px 0; text-transform: uppercase; letter-spacing: .03em; }
+  .cell { min-height: 92px; border: 1px solid var(--border); border-radius: 8px; padding: 5px;
+          background: var(--surface); display: flex; flex-direction: column; gap: 3px; }
+  .cell.blank { border: none; background: transparent; }
+  .cell.weekend { background: var(--weekend); }
+  .daynum { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .ev { font-size: 10.5px; font-weight: 600; line-height: 1.25; padding: 2px 5px; border-radius: 4px;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+  .ev.off { background: var(--off-bg); color: var(--off-fg); }
+  .ev.evt { background: var(--evt-bg); color: var(--evt-fg); }
+  .ev.due { background: var(--due-bg); color: var(--due-fg); }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: 15px; }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 12px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .toggles { margin-left: 0; }
+    .row { flex-wrap: wrap; }
+    .row .date { flex-basis: 100%; }
+    .row .tag { order: 3; }
+    .cell { min-height: 56px; padding: 3px; }
+    .gridhead { font-size: 10px; }
+    .ev { font-size: 0; padding: 0; height: 7px; border-radius: 3px; }
+  }
+  @media print {
+    .controls, .monthnav .navbtn { display: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Brearley School</h1>
+    <p>Academic Calendar 2026–2027</p>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="grade">Grade</label>
+      <select id="grade">
+        <option value="all">All grades</option>
+        <optgroup label="Division">
+          <option value="div:LS">Lower School (K–IV)</option>
+          <option value="div:MS">Middle School (V–VIII)</option>
+          <option value="div:US">Upper School (IX–XII)</option>
+        </optgroup>
+        <optgroup label="Class">
+          <option value="cls:K">Kindergarten (K)</option>
+          <option value="cls:I">Class I</option>
+          <option value="cls:II">Class II</option>
+          <option value="cls:III">Class III</option>
+          <option value="cls:IV">Class IV</option>
+          <option value="cls:V">Class V</option>
+          <option value="cls:VI">Class VI</option>
+          <option value="cls:VII">Class VII</option>
+          <option value="cls:VIII">Class VIII</option>
+          <option value="cls:IX">Class IX</option>
+          <option value="cls:X">Class X</option>
+          <option value="cls:XI">Class XI</option>
+          <option value="cls:XII">Class XII</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field">
+      <label>View</label>
+      <div class="seg" id="viewseg">
+        <button data-view="list" class="active">List</button>
+        <button data-view="month">Month</button>
+      </div>
+    </div>
+    <div class="toggles" id="toggles">
+      <span class="chip off" data-type="off" data-on="true"><span class="dot"></span>Days off</span>
+      <span class="chip evt" data-type="evt" data-on="true"><span class="dot"></span>Events</span>
+      <span class="chip due" data-type="due" data-on="true"><span class="dot"></span>Deadlines</span>
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+
+  <div id="listview"></div>
+
+  <div id="monthview" class="hidden">
+    <div class="monthnav">
+      <button class="navbtn" id="prev" aria-label="Previous month">‹</button>
+      <h2 id="monthlabel"></h2>
+      <button class="navbtn" id="next" aria-label="Next month">›</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <footer>Brearley School Academic Calendar 2026–2027 · Revised May 5, 2026</footer>
+</div>
+
+<script>
+  const LS = ["K","I","II","III","IV"];
+  const MS = ["V","VI","VII","VIII"];
+  const US = ["IX","X","XI","XII"];
+
+  // grades: array of class codes, "all" = every class, "staff" = faculty/staff only
+  const EVENTS = [
+    { date:"Mon–Thu, Aug 17–20",  start:"2026-08-17", end:"2026-08-20", title:"Orientation for New Class IX Students & New Employees", type:"evt", grades:["IX"] },
+    { date:"Thu–Fri, Aug 20–Sep 4",start:"2026-08-20", end:"2026-09-04", title:"Mandatory Team Practices & Tryouts, Upper School Sports", type:"evt", grades:US },
+    { date:"Mon–Thu, Aug 24–27",  start:"2026-08-24", end:"2026-08-27", title:"Opening Faculty Meetings", type:"evt", grades:"staff" },
+    { date:"Mon–Thu, Aug 31–Sep 3",start:"2026-08-31", end:"2026-09-03", title:"Overnight Trip Week (Classes VII, IX, XII)", type:"evt", grades:["VII","IX","XII"] },
+    { date:"Thu, Sep 3",          start:"2026-09-03", title:"Class V Welcome Day (12:30 Dismissal)", type:"evt", grades:["V"] },
+    { date:"Mon, Sep 7",          start:"2026-09-07", title:"Labor Day: School Closed", type:"off", grades:"all" },
+    { date:"Wed, Sep 9",          start:"2026-09-09", title:"Opening Day for K–XII", type:"evt", grades:"all" },
+    { date:"Fri–Sun, Sep 11–13",  start:"2026-09-11", end:"2026-09-13", title:"Rosh Hashanah", type:"evt", grades:"all" },
+    { date:"Thu, Sep 17",         start:"2026-09-17", title:"Lower School Curriculum Night", type:"evt", grades:LS },
+    { date:"Mon, Sep 21",         start:"2026-09-21", title:"Yom Kippur: School Closed", type:"off", grades:"all" },
+    { date:"Thu, Sep 24",         start:"2026-09-24", title:"Middle School Curriculum Night", type:"evt", grades:MS },
+    { date:"Tue, Sep 29",         start:"2026-09-29", title:"Upper School Curriculum Night", type:"evt", grades:US },
+    { date:"Mon, Oct 12",         start:"2026-10-12", title:"Fall Weekend / Indigenous Peoples’ Day: School Closed", type:"off", grades:"all" },
+    { date:"Sun, Nov 8",          start:"2026-11-08", title:"Diwali", type:"evt", grades:"all" },
+    { date:"Fri, Nov 13",         start:"2026-11-13", title:"Parent Conferences (Lower School, VI–VII, IX)", type:"evt", grades:[...LS,"VI","VII","IX"] },
+    { date:"Wed–Fri, Nov 25–27",  start:"2026-11-25", end:"2026-11-27", title:"Thanksgiving Recess: School Closed", type:"off", grades:"all" },
+    { date:"Thu, Dec 17",         start:"2026-12-17", title:"Last Day Before Winter Break, K–IV (Early Dismissal)", type:"due", grades:LS },
+    { date:"Fri, Dec 18",         start:"2026-12-18", title:"Last Day Before Winter Break, V–XII", type:"due", grades:[...MS,...US] },
+    { date:"Mon, Jan 4",          start:"2027-01-04", title:"School Reopens", type:"evt", grades:"all" },
+    { date:"Mon, Jan 18",         start:"2027-01-18", title:"Martin Luther King Jr. Day: School Closed", type:"off", grades:"all" },
+    { date:"Tue, Jan 19",         start:"2027-01-19", title:"Professional Development Day: No Classes", type:"off", grades:"all" },
+    { date:"Sat, Feb 6",          start:"2027-02-06", title:"Lunar New Year", type:"evt", grades:"all" },
+    { date:"Fri, Feb 12",         start:"2027-02-12", title:"VI and IX–XII Conferences: No Classes V–XII", type:"off", grades:[...MS,...US] },
+    { date:"Mon, Feb 15",         start:"2027-02-15", title:"Presidents’ Day: School Closed", type:"off", grades:"all" },
+    { date:"Tue, Mar 9",          start:"2027-03-09", title:"Eid al-Fitr: School Closed", type:"off", grades:"all" },
+    { date:"Fri, Mar 12",         start:"2027-03-12", title:"Last Day Before Spring Break, K–XII", type:"due", grades:"all" },
+    { date:"Mon, Mar 29",         start:"2027-03-29", title:"School Reopens", type:"evt", grades:"all" },
+    { date:"Thu, Apr 15",         start:"2027-04-15", title:"LS Conferences, MS Special Day, US Trips: No Classes", type:"off", grades:"all" },
+    { date:"Thu, Apr 22",         start:"2027-04-22", title:"Passover: School Closed", type:"off", grades:"all" },
+    { date:"Mon, May 17",         start:"2027-05-17", title:"Eid al-Adha: School Closed", type:"off", grades:"all" },
+    { date:"Mon, May 31",         start:"2027-05-31", title:"Memorial Day: School Closed", type:"off", grades:"all" },
+    { date:"Wed, Jun 9",          start:"2027-06-09", title:"Lower School Last Day", type:"due", grades:LS },
+    { date:"Thu, Jun 10",         start:"2027-06-10", title:"Middle School Last Day", type:"due", grades:MS },
+    { date:"Fri, Jun 11",         start:"2027-06-11", title:"Upper School Last Day", type:"due", grades:US },
+    { date:"Mon–Tue, Jun 14–15",  start:"2027-06-14", end:"2027-06-15", title:"End of Year PD Days", type:"evt", grades:"staff" },
+    { date:"Wed, Jun 16",         start:"2027-06-16", title:"Closing Faculty Meeting", type:"evt", grades:"staff" },
+    { date:"Fri, Jun 18",         start:"2027-06-18", title:"Juneteenth: School Closed", type:"off", grades:"all" },
+  ];
+
+  const MONTHS = [
+    {y:2026,m:8,label:"August 2026"}, {y:2026,m:9,label:"September 2026"},
+    {y:2026,m:10,label:"October 2026"}, {y:2026,m:11,label:"November 2026"},
+    {y:2026,m:12,label:"December 2026"}, {y:2027,m:1,label:"January 2027"},
+    {y:2027,m:2,label:"February 2027"}, {y:2027,m:3,label:"March 2027"},
+    {y:2027,m:4,label:"April 2027"}, {y:2027,m:5,label:"May 2027"},
+    {y:2027,m:6,label:"June 2027"},
+  ];
+  const WEEKDAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const TAGS = { off:"Day off", evt:"Event", due:"Deadline" };
+
+  const key = (y,m,d) => y*10000 + m*100 + d;
+  const isoKey = s => { const [a,b,c] = s.split("-").map(Number); return key(a,b,c); };
+  EVENTS.forEach(ev => { ev.sk = isoKey(ev.start); ev.ek = ev.end ? isoKey(ev.end) : ev.sk; });
+
+  const gradeSel = document.getElementById("grade");
+  const countEl = document.getElementById("count");
+  const listView = document.getElementById("listview");
+  const monthView = document.getElementById("monthview");
+  const gridEl = document.getElementById("grid");
+  const monthLabel = document.getElementById("monthlabel");
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+
+  const typeState = { off:true, evt:true, due:true };
+  let mode = "list";
+  let monthIdx = 1; // September 2026
+
+  function gradeMatch(ev, sel) {
+    if (sel === "all") return true;
+    if (ev.grades === "staff") return false;
+    if (ev.grades === "all") return true;
+    let classes;
+    if (sel.startsWith("div:")) {
+      const d = sel.slice(4);
+      classes = d === "LS" ? LS : d === "MS" ? MS : US;
+    } else {
+      classes = [sel.slice(4)];
+    }
+    return ev.grades.some(g => classes.includes(g));
+  }
+
+  function visibleEvents() {
+    const sel = gradeSel.value;
+    return EVENTS.filter(ev => typeState[ev.type] && gradeMatch(ev, sel));
+  }
+
+  function monthOf(ev) {
+    const y = Math.floor(ev.sk / 10000), m = Math.floor(ev.sk / 100) % 100;
+    return MONTHS.findIndex(mo => mo.y === y && mo.m === m);
+  }
+
+  function renderList(visible) {
+    listView.innerHTML = "";
+    if (!visible.length) {
+      listView.innerHTML = '<p class="empty">No matching events. Try a different grade or turn a type back on.</p>';
+      return;
+    }
+    let current = null;
+    visible.forEach(ev => {
+      const moLabel = MONTHS[monthOf(ev)].label;
+      if (moLabel !== current) {
+        current = moLabel;
+        const h = document.createElement("div");
+        h.className = "month-h";
+        h.textContent = moLabel;
+        listView.appendChild(h);
+      }
+      const row = document.createElement("div");
+      row.className = "row " + ev.type;
+      row.innerHTML =
+        '<span class="date">' + ev.date + '</span>' +
+        '<span class="title">' + ev.title + '</span>' +
+        '<span class="tag">' + TAGS[ev.type] + '</span>';
+      listView.appendChild(row);
+    });
+  }
+
+  function renderMonth(visible) {
+    const mo = MONTHS[monthIdx];
+    monthLabel.textContent = mo.label;
+    prevBtn.disabled = monthIdx === 0;
+    nextBtn.disabled = monthIdx === MONTHS.length - 1;
+
+    gridEl.innerHTML = "";
+    WEEKDAYS.forEach(w => {
+      const h = document.createElement("div");
+      h.className = "gridhead";
+      h.textContent = w;
+      gridEl.appendChild(h);
+    });
+
+    const firstDow = new Date(mo.y, mo.m - 1, 1).getDay();
+    const daysIn = new Date(mo.y, mo.m, 0).getDate();
+    for (let i = 0; i < firstDow; i++) {
+      const b = document.createElement("div");
+      b.className = "cell blank";
+      gridEl.appendChild(b);
+    }
+    for (let d = 1; d <= daysIn; d++) {
+      const cellKey = key(mo.y, mo.m, d);
+      const dow = new Date(mo.y, mo.m - 1, d).getDay();
+      const cell = document.createElement("div");
+      cell.className = "cell" + (dow === 0 || dow === 6 ? " weekend" : "");
+      cell.innerHTML = '<span class="daynum">' + d + '</span>';
+      visible.filter(ev => ev.sk <= cellKey && cellKey <= ev.ek).forEach(ev => {
+        const chip = document.createElement("span");
+        chip.className = "ev " + ev.type;
+        chip.textContent = ev.title;
+        chip.title = ev.title;
+        cell.appendChild(chip);
+      });
+      gridEl.appendChild(cell);
+    }
+  }
+
+  function apply() {
+    const visible = visibleEvents();
+    countEl.textContent = visible.length + (visible.length === 1 ? " event" : " events") + " shown";
+    if (mode === "list") {
+      listView.classList.remove("hidden");
+      monthView.classList.add("hidden");
+      renderList(visible);
+    } else {
+      listView.classList.add("hidden");
+      monthView.classList.remove("hidden");
+      renderMonth(visible);
+    }
+  }
+
+  gradeSel.addEventListener("change", apply);
+
+  document.getElementById("toggles").addEventListener("click", e => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    const t = chip.dataset.type;
+    typeState[t] = !typeState[t];
+    chip.dataset.on = typeState[t];
+    apply();
+  });
+
+  document.getElementById("viewseg").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    mode = btn.dataset.view;
+    document.querySelectorAll("#viewseg button").forEach(b => b.classList.toggle("active", b === btn));
+    if (mode === "month") {
+      const vis = visibleEvents();
+      if (vis.length) { const first = monthOf(vis[0]); if (first >= 0) monthIdx = first; }
+    }
+    apply();
+  });
+
+  prevBtn.addEventListener("click", () => { if (monthIdx > 0) { monthIdx--; apply(); } });
+  nextBtn.addEventListener("click", () => { if (monthIdx < MONTHS.length - 1) { monthIdx++; apply(); } });
+
+  apply();
+</script>
+</body>
+</html>
